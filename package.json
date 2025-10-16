@@ -9,19 +9,44 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@auth/drizzle-adapter": "^1.11.0",
+    "@t3-oss/env-nextjs": "^0.13.8",
+    "drizzle-orm": "^0.44.6",
+    "geist": "^1.5.1",
+    "ioredis": "^5.8.1",
+    "jstoxml": "^7.0.1",
+    "lucide-react": "^0.545.0",
+    "next": "15.5.5",
+    "next-auth": "^4.24.11",
+    "postgres": "^3.4.7",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "next": "15.5.5"
+    "react-markdown": "^10.1.0",
+    "rehype-raw": "^7.0.0",
+    "robots-parser": "^3.0.1",
+    "simple-icons": "^15.16.1",
+    "zod": "^4.1.12"
   },
   "devDependencies": {
-    "typescript": "^5",
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
+    "@tailwindcss/typography": "^0.5.19",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@tailwindcss/postcss": "^4",
-    "tailwindcss": "^4",
+    "autoevals": "^0.0.131",
+    "dotenv": "^17.2.3",
+    "drizzle-kit": "^0.31.5",
     "eslint": "^9",
     "eslint-config-next": "15.5.5",
-    "@eslint/eslintrc": "^3"
+    "eslint-plugin-drizzle": "^0.2.3",
+    "evalite": "^0.14.7",
+    "postcss": "^8.5.6",
+    "prettier-plugin-tailwindcss": "^0.7.0",
+    "tailwind-scrollbar": "^4.0.2",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^3.2.4"
   }
 }
