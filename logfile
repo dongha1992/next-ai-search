@@ -1,0 +1,56 @@
+2025-10-16 16:16:40.381 KST [33339] LOG:  starting PostgreSQL 14.19 (Homebrew) on aarch64-apple-darwin22.4.0, compiled by Apple clang version 14.0.3 (clang-1403.0.22.14.1), 64-bit
+2025-10-16 16:16:40.384 KST [33339] LOG:  listening on IPv6 address "::1", port 5432
+2025-10-16 16:16:40.384 KST [33339] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+2025-10-16 16:16:40.384 KST [33339] LOG:  listening on Unix socket "/tmp/.s.PGSQL.5432"
+2025-10-16 16:16:40.390 KST [33340] LOG:  database system was shut down at 2025-10-16 16:16:38 KST
+2025-10-16 16:16:40.392 KST [33339] LOG:  database system is ready to accept connections
+2025-10-16 16:17:10.673 KST [34415] FATAL:  role "postgres" does not exist
+2025-10-16 16:24:49.033 KST [42833] FATAL:  role "postgres" does not exist
+2025-10-16 16:27:44.591 KST [46040] FATAL:  role "postgres" does not exist
+2025-10-16 16:28:51.993 KST [48291] FATAL:  database "ai-app-template" does not exist
+2025-10-16 16:33:25.914 KST [53438] FATAL:  database "ai-app-template" does not exist
+2025-10-16 16:33:52.866 KST [54021] FATAL:  database "ai-app-template" does not exist
+2025-10-16 16:37:45.412 KST [58320] FATAL:  database "ai-app-template" does not exist
+2025-10-16 18:35:16.087 KST [21117] FATAL:  database "ai-app-template" does not exist
+2025-10-16 18:35:42.711 KST [21878] FATAL:  database "ai-app-template" does not exist
+2025-10-16 18:36:07.190 KST [22547] FATAL:  database "ai-app-template" does not exist
+2025-10-16 18:38:08.760 KST [24944] FATAL:  database "ai-app-template" does not exist
+2025-10-16 18:48:12.828 KST [53365] FATAL:  database "ai-app-template" does not exist
+2025-10-16 18:48:45.694 KST [54103] FATAL:  database "ai-app-template" does not exist
+2025-10-16 18:56:22.643 KST [69311] FATAL:  database "ai-app-template" does not exist
+2025-10-16 18:58:05.304 KST [72007] FATAL:  database "ai-app-template" does not exist
+2025-10-16 18:58:31.519 KST [72739] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:01:32.916 KST [76724] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:01:40.672 KST [77402] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:03:50.777 KST [80527] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:05:17.243 KST [82861] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:11:07.151 KST [89413] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:12:15.756 KST [91189] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:12:20.744 KST [91353] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:24:19.172 KST [4680] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:24:19.186 KST [4681] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:24:19.224 KST [4682] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:24:19.237 KST [4683] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:24:20.421 KST [4702] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:24:20.435 KST [4703] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:24:20.444 KST [4704] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:24:20.463 KST [4705] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:24:20.528 KST [4706] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:24:20.537 KST [4707] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:24:20.550 KST [4708] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:24:20.562 KST [4709] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:32:17.001 KST [13791] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:34:32.370 KST [17003] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:35:24.374 KST [18214] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:35:40.906 KST [18639] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:35:46.596 KST [18890] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:36:23.468 KST [19827] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:37:14.915 KST [21124] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:37:14.918 KST [21125] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:37:14.920 KST [21126] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:37:14.923 KST [21127] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:37:15.012 KST [21129] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:37:15.015 KST [21130] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:37:15.017 KST [21131] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:37:15.020 KST [21132] FATAL:  database "ai-app-template" does not exist
+2025-10-16 19:43:14.645 KST [28941] FATAL:  database "ai-app-template" does not exist
