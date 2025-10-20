@@ -2,10 +2,38 @@ import Link from "next/link";
 import { PlusIcon } from "lucide-react";
 import { AuthButton } from "../components/auth-button";
 import { ChatPage } from "./chat";
+import { auth } from "~/server/auth";
+import { getChats, getChat } from "~/server/db/queries";
+import type { Message } from "ai";
 
-const activeChatId = "1";
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ id?: string }>;
+}) {
+  const session = await auth();
+  const userName = session?.user?.name ?? "Guest";
+  const isAuthenticated = !!session?.user;
+  const { id: chatId } = await searchParams;
 
-export default function Home() {
+  const chats =
+    isAuthenticated && session.user?.id
+      ? await getChats({ userId: session.user.id })
+      : [];
+
+  const activeChat =
+    chatId && isAuthenticated && session.user?.id
+      ? await getChat({ userId: session.user.id, chatId })
+      : null;
+
+  const initialMessages =
+    activeChat?.messages.map((msg) => ({
+      id: msg.id,
+      role: msg.role as "user" | "assistant",
+      parts: msg.content as Message["parts"],
+      content: "",
+    })) ?? [];
+
   return (
     <div className="flex h-screen bg-gray-950">
       {/* Sidebar */}
@@ -13,7 +41,7 @@ export default function Home() {
         <div className="p-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-gray-400">Your Chats</h2>
-            {true && (
+            {isAuthenticated && (
               <Link
                 href="/"
                 className="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400"
@@ -31,7 +59,7 @@ export default function Home() {
                 <Link
                   href={`/?chatId=${chat.id}`}
                   className={`flex-1 rounded-lg p-3 text-left text-sm text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400 ${
-                    chat.id === activeChatId
+                    chat.id === chatId
                       ? "bg-gray-700"
                       : "hover:bg-gray-750 bg-gray-800"
                   }`}
@@ -49,10 +77,18 @@ export default function Home() {
           )}
         </div>
         <div className="p-4">
-          <AuthButton isAuthenticated={true} userImage={undefined} />
+          <AuthButton
+            isAuthenticated={isAuthenticated}
+            userImage={session?.user?.image}
+          />
         </div>
       </div>
-      <ChatPage userName={"John Doe"} />
+      <ChatPage
+        userName={userName}
+        isAuthenticated={isAuthenticated}
+        chatId={chatId}
+        initialMessages={initialMessages}
+      />
     </div>
   );
 }

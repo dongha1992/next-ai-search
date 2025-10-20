@@ -1,5 +1,6 @@
 "use client";
 
+import { siDiscord } from "simple-icons/icons";
 import { useRouter } from "next/navigation";
 import { signOut, signIn } from "next-auth/react";
 import Image from "next/image";
