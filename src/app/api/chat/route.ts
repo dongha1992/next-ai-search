@@ -6,9 +6,13 @@ import {
 } from "ai";
 import { model } from "~/model";
 import { auth } from "~/server/auth";
-import { searchSerper } from "~/serper";
+import { searchSerper, type SerperTool } from "~/serper";
 import { z } from "zod";
-import { upsertChat } from "~/server/db/queries";
+import {
+  upsertChat,
+  checkDailyRequestLimit,
+  recordRequest,
+} from "~/server/db/queries";
 import { eq } from "drizzle-orm";
 import { db } from "~/server/db";
 import { chats } from "~/server/db/schema";
@@ -21,6 +25,24 @@ export async function POST(request: Request) {
   if (!session) {
     return new Response("Unauthorized", { status: 401 });
   }
+
+  // Check daily request limit
+  const limitCheck = await checkDailyRequestLimit({ userId: session.user.id });
+  if (!limitCheck.allowed) {
+    return new Response(
+      JSON.stringify({
+        error: "Daily request limit exceeded",
+        count: limitCheck.count,
+        limit: limitCheck.limit,
+        message: `You have reached your daily limit of ${limitCheck.limit} requests. Please try again tomorrow.`,
+      }),
+      {
+        status: 429,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+  }
+
   const body = (await request.json()) as {
     messages: Array<Message>;
     chatId?: string;
@@ -38,7 +60,9 @@ export async function POST(request: Request) {
     await upsertChat({
       userId: session.user.id,
       chatId: newChatId,
-      title: messages[messages.length - 1]!.content.slice(0, 50) + "...",
+      title:
+        messages[messages.length - 1]?.content.slice(0, 50) + "..." ||
+        "New Chat",
       messages: messages, // Only save the user's message initially
     });
     currentChatId = newChatId;
@@ -75,6 +99,7 @@ export async function POST(request: Request) {
         4. If you're unsure about something, search the web to verify
         5. When providing information, always include the source where you found it using markdown links
         6. Never include raw URLs - always use markdown link format
+        7. Answer in Korean
 
         Remember to use the searchWeb tool whenever you need to find current information.`,
         tools: {
@@ -83,15 +108,19 @@ export async function POST(request: Request) {
               query: z.string().describe("The query to search the web for"),
             }),
             execute: async ({ query }, { abortSignal }) => {
-              const results = await searchSerper(
+              // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+              const results = (await searchSerper(
                 { q: query, num: 10 },
                 abortSignal
+              )) as SerperTool.SearchResult;
+
+              return results.organic.map(
+                (result: SerperTool.OrganicResult) => ({
+                  title: result.title,
+                  link: result.link,
+                  snippet: result.snippet,
+                })
               );
-              return results.organic.map((result) => ({
-                title: result.title,
-                link: result.link,
-                snippet: result.snippet,
-              }));
             },
           },
         },
@@ -105,15 +134,22 @@ export async function POST(request: Request) {
           if (!lastMessage) {
             return;
           }
+
+          // Record the request in the database
+          await recordRequest({ userId: session.user.id, requestType: "chat" });
+
           await upsertChat({
             userId: session.user.id,
             chatId: currentChatId,
-            title: lastMessage.content.slice(0, 50) + "...",
+            title: lastMessage.content?.slice(0, 50) + "..." || "Chat",
             messages: updatedMessages,
           });
         },
       });
-      result.mergeIntoDataStream(dataStream);
+      result.mergeIntoDataStream(dataStream, {
+        sendSources: true,
+      });
+      // result.mergeIntoDataStream(dataStream);
     },
 
     onError: (e) => {

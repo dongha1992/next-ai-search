@@ -4,10 +4,17 @@ import type { Message } from "ai";
 type MessagePart = NonNullable<Message["parts"]>[number];
 
 interface ChatMessageProps {
-  parts: MessagePart[];
+  parts: MessagePart[] | string;
   role: string;
   userName: string;
 }
+
+type Source = {
+  title: string;
+  url: string;
+  snippet: string;
+  favicon?: string;
+};
 
 const components: Components = {
   p: ({ children }) => <p className="mb-4 first:mt-0 last:mb-0">{children}</p>,
@@ -39,6 +46,18 @@ const components: Components = {
 const Markdown = ({ children }: { children: string }) => {
   return <ReactMarkdown components={components}>{children}</ReactMarkdown>;
 };
+function Source({ part }: { part: Extract<MessagePart, { type: "source" }> }) {
+  const s = part.source;
+  if (s.sourceType !== "url") return null;
+  return (
+    <div className="mt-2 text-sm">
+      <span className="font-medium text-gray-400">Source: </span>
+      <a href={s.url} target="_blank" rel="noreferrer" className="underline">
+        {s.title ?? s.url}
+      </a>
+    </div>
+  );
+}
 
 const ToolInvocation = ({
   part,
@@ -78,7 +97,6 @@ const ToolInvocation = ({
 
 export const ChatMessage = ({ parts, role, userName }: ChatMessageProps) => {
   const isAI = role === "assistant";
-
   return (
     <div className="mb-6">
       <div
@@ -91,7 +109,9 @@ export const ChatMessage = ({ parts, role, userName }: ChatMessageProps) => {
         </p>
 
         <div className="prose prose-invert max-w-none">
-          {Array.isArray(parts) &&
+          {typeof parts === "string" ? (
+            <Markdown>{parts}</Markdown>
+          ) : (
             parts.map((part, index) => {
               if (part.type === "text") {
                 return <Markdown key={index}>{part.text}</Markdown>;
@@ -99,8 +119,12 @@ export const ChatMessage = ({ parts, role, userName }: ChatMessageProps) => {
               if (part.type === "tool-invocation") {
                 return <ToolInvocation key={index} part={part} />;
               }
+              if (part.type === "source") {
+                return <Source key={index} part={part} />;
+              }
               return null;
-            })}
+            })
+          )}
         </div>
       </div>
     </div>

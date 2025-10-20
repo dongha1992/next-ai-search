@@ -32,6 +32,7 @@ export const ChatPage = ({
     handleSubmit: originalHandleSubmit,
     isLoading,
     data,
+    error,
   } = useChat({
     body: {
       chatId,
@@ -68,7 +69,7 @@ export const ChatPage = ({
             return (
               <ChatMessage
                 key={index}
-                parts={message.content || []}
+                parts={message.content || ""}
                 role={message.role}
                 userName={userName}
               />

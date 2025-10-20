@@ -1,7 +1,7 @@
 import { db } from ".";
-import { chats, messages } from "./schema";
+import { chats, messages, requests, users } from "./schema";
 import type { Message } from "ai";
-import { eq, and } from "drizzle-orm";
+import { eq, and, gte, count } from "drizzle-orm";
 
 export const upsertChat = async (opts: {
   userId: string;
@@ -9,7 +9,7 @@ export const upsertChat = async (opts: {
   title: string;
   messages: Message[];
 }) => {
-  const { userId, chatId, title, messages: newMessages } = opts;
+  const { userId, chatId, title } = opts;
   const existingChat = await db.query.chats.findFirst({
     where: eq(chats.id, chatId),
   });
@@ -60,5 +60,50 @@ export const getChats = async (opts: { userId: string }) => {
   return await db.query.chats.findMany({
     where: eq(chats.userId, userId),
     orderBy: (chats, { desc }) => [desc(chats.updatedAt)],
+  });
+};
+
+export const checkDailyRequestLimit = async (opts: { userId: string }) => {
+  const { userId } = opts;
+
+  // Check if user is admin
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, userId),
+  });
+
+  if (user?.isAdmin) {
+    return { allowed: true, count: 0, isAdmin: true };
+  }
+
+  // Get today's date at midnight
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // Count requests made today
+  const requestCount = await db
+    .select({ count: count() })
+    .from(requests)
+    .where(and(eq(requests.userId, userId), gte(requests.createdAt, today)));
+
+  const dailyLimit = 5;
+  const currentCount = requestCount[0]?.count || 0;
+
+  return {
+    allowed: currentCount < dailyLimit,
+    count: currentCount,
+    limit: dailyLimit,
+    isAdmin: false,
+  };
+};
+
+export const recordRequest = async (opts: {
+  userId: string;
+  requestType?: string;
+}) => {
+  const { userId, requestType = "chat" } = opts;
+
+  await db.insert(requests).values({
+    userId,
+    requestType,
   });
 };

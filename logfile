@@ -56,3 +56,7 @@
 2025-10-16 19:43:14.645 KST [28941] FATAL:  database "ai-app-template" does not exist
 2025-10-20 12:34:20.717 KST [91339] ERROR:  relation "ai-app-template_chat" does not exist at character 66
 2025-10-20 12:34:20.717 KST [91339] STATEMENT:  select "id", "user_id", "title", "created_at", "updated_at" from "ai-app-template_chat" "chats" where "chats"."user_id" = $1 order by "chats"."updated_at" desc
+2025-10-20 20:13:27.685 KST [33339] LOG:  received smart shutdown request
+2025-10-20 20:13:27.687 KST [33339] LOG:  background worker "logical replication launcher" (PID 33346) exited with exit code 1
+2025-10-20 20:13:27.687 KST [33341] LOG:  shutting down
+2025-10-20 20:13:27.694 KST [33339] LOG:  database system is shut down
