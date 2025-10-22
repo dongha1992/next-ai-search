@@ -9,7 +9,8 @@ export const upsertChat = async (opts: {
   title: string;
   messages: Message[];
 }) => {
-  const { userId, chatId, title } = opts;
+  const { userId, chatId, title, messages: newMessages } = opts;
+
   const existingChat = await db.query.chats.findFirst({
     where: eq(chats.id, chatId),
   });
@@ -26,6 +27,18 @@ export const upsertChat = async (opts: {
       title,
     });
   }
+
+  await db.insert(messages).values(
+    newMessages.map((message, index) => ({
+      id: crypto.randomUUID(),
+      chatId,
+      role: message.role,
+      parts: message.parts,
+      order: index,
+    }))
+  );
+
+  return { id: chatId };
 };
 
 export const getChat = async (opts: { userId: string; chatId: string }) => {

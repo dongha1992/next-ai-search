@@ -8,12 +8,14 @@ import { isNewChatCreated } from "~/utils";
 import { Loader2 } from "lucide-react";
 import type { Message } from "ai";
 import { useRouter } from "next/navigation";
+import { useStickToBottom } from "use-stick-to-bottom";
 
 interface ChatProps {
   userName: string;
   isAuthenticated: boolean;
   chatId: string | undefined;
   initialMessages: Message[];
+  isNewChat: boolean;
 }
 
 export const ChatPage = ({
@@ -21,9 +23,11 @@ export const ChatPage = ({
   isAuthenticated,
   chatId,
   initialMessages,
+  isNewChat,
 }: ChatProps) => {
   const [showSignInModal, setShowSignInModal] = useState(false);
   const router = useRouter();
+  const { scrollRef } = useStickToBottom({ resize: "smooth" });
 
   const {
     messages,
@@ -34,8 +38,10 @@ export const ChatPage = ({
     data,
     error,
   } = useChat({
+    id: chatId,
     body: {
       chatId,
+      isNewChat,
     },
     initialMessages,
   });
@@ -46,6 +52,16 @@ export const ChatPage = ({
       router.push(`?id=${lastDataItem.chatId}`);
     }
   }, [data, router]);
+
+  // Scroll to bottom smoothly when messages change
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({
+        top: scrollRef.current.scrollHeight,
+        behavior: "smooth",
+      });
+    }
+  }, [messages, scrollRef]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,6 +77,7 @@ export const ChatPage = ({
     <>
       <div className="flex flex-1 flex-col">
         <div
+          ref={scrollRef}
           className="mx-auto w-full max-w-[65ch] flex-1 overflow-y-auto p-4 scrollbar-thin scrollbar-track-gray-800 scrollbar-thumb-gray-600 hover:scrollbar-thumb-gray-500"
           role="log"
           aria-label="Chat messages"

@@ -45,31 +45,27 @@ export async function POST(request: Request) {
 
   const body = (await request.json()) as {
     messages: Array<Message>;
-    chatId?: string;
+    chatId: string;
+    isNewChat: boolean;
   };
 
-  const { messages, chatId } = body;
+  const { messages, chatId, isNewChat } = body;
 
   if (!messages.length) {
     return new Response("No messages provided", { status: 400 });
   }
 
-  let currentChatId = chatId;
-  if (!currentChatId) {
-    const newChatId = crypto.randomUUID();
+  if (isNewChat) {
     await upsertChat({
       userId: session.user.id,
-      chatId: newChatId,
-      title:
-        messages[messages.length - 1]?.content.slice(0, 50) + "..." ||
-        "New Chat",
-      messages: messages, // Only save the user's message initially
+      chatId,
+      title: messages[messages.length - 1]?.content.slice(0, 50) + "...",
+      messages: messages,
     });
-    currentChatId = newChatId;
   } else {
     // Verify the chat belongs to the user
     const chat = await db.query.chats.findFirst({
-      where: eq(chats.id, currentChatId),
+      where: eq(chats.id, chatId),
     });
     if (!chat || chat.userId !== session.user.id) {
       return new Response("Chat not found or unauthorized", {
@@ -83,7 +79,7 @@ export async function POST(request: Request) {
       if (!chatId) {
         dataStream.writeData({
           type: "NEW_CHAT_CREATED",
-          chatId: currentChatId,
+          chatId,
         });
       }
 
@@ -140,7 +136,7 @@ export async function POST(request: Request) {
 
           await upsertChat({
             userId: session.user.id,
-            chatId: currentChatId,
+            chatId,
             title: lastMessage.content?.slice(0, 50) + "..." || "Chat",
             messages: updatedMessages,
           });
